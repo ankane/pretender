@@ -90,6 +90,22 @@ class PretenderTest < ActionDispatch::IntegrationTest
     assert_nil true_user
   end
 
+  def test_deleted_resource
+    admin = User.create!(name: "Admin")
+    user = User.create!(name: "User")
+
+    sign_in(admin)
+    impersonate_user(user)
+
+    assert_equal user, current_user
+
+    user.destroy!
+    get users_url
+    assert_response :success
+
+    assert_equal admin, current_user
+  end
+
   private
 
   def current_user
