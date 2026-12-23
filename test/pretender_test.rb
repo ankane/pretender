@@ -15,7 +15,7 @@ class PretenderTest < ActionDispatch::IntegrationTest
     assert_equal admin, current_user
     assert_equal admin, true_user
 
-    post impersonate_user_url(user.id)
+    post impersonate_user_url(user)
     assert_response :success
 
     assert_equal user, current_user
