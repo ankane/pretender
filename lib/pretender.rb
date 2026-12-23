@@ -28,7 +28,7 @@ module Pretender
         define_method true_method do
           # TODO handle private methods
           raise Pretender::Error, "#{impersonated_method} must be defined before the impersonates method" unless sc.method_defined?(impersonated_method)
-          sc.instance_method(impersonated_method).bind(self).call
+          sc.instance_method(impersonated_method).bind_call(self)
         end
       end
       helper_method(true_method) if respond_to?(:helper_method)
