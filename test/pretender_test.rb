@@ -42,6 +42,7 @@ class PretenderTest < ActionDispatch::IntegrationTest
     user = User.create!(name: "User")
 
     sign_in(admin)
+    impersonate_user(admin)
 
     impersonate_user(user)
     assert_equal user, current_user
