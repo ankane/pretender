@@ -2,6 +2,7 @@ require_relative "test_helper"
 
 class PretenderTest < ActionDispatch::IntegrationTest
   def setup
+    super
     User.delete_all
   end
 
@@ -10,14 +11,12 @@ class PretenderTest < ActionDispatch::IntegrationTest
     user = User.create!(name: "User")
 
     sign_in(admin)
-    impersonate_user(user)
 
+    impersonate_user(user)
     assert_equal user, current_user
     assert_equal admin, true_user
 
-    get users_url
-    assert_response :success
-
+    visit_page
     assert_equal user, current_user
     assert_equal admin, true_user
   end
@@ -45,19 +44,21 @@ class PretenderTest < ActionDispatch::IntegrationTest
     sign_in(admin)
     impersonate_user(user)
 
+    visit_page
     assert_equal user, current_user
     assert_equal admin, true_user
 
     stop_impersonating_users
+    assert_equal admin, current_user
+    assert_equal admin, true_user
 
+    visit_page
     assert_equal admin, current_user
     assert_equal admin, true_user
   end
 
   def test_signed_out
-    get users_url
-    assert_response :success
-
+    visit_page
     assert_nil current_user
     assert_nil true_user
   end
@@ -67,13 +68,16 @@ class PretenderTest < ActionDispatch::IntegrationTest
     user = User.create!(name: "User")
 
     sign_in(admin)
-    impersonate_user(user)
 
+    impersonate_user(user)
     assert_equal user, current_user
     assert_equal admin, true_user
 
     sign_out
+    assert_nil current_user
+    assert_nil true_user
 
+    visit_page
     assert_nil current_user
     assert_nil true_user
   end
@@ -83,16 +87,23 @@ class PretenderTest < ActionDispatch::IntegrationTest
     user = User.create!(name: "User")
 
     sign_in(admin)
-    impersonate_user(user)
 
+    impersonate_user(user)
     assert_equal user, current_user
     assert_equal admin, true_user
 
     sign_out(:user)
 
     assert_output(nil, /Stopping impersonation due to safety check/) do
-      assert_nil current_user
+      visit_page
     end
+    assert_nil current_user
+    assert_nil true_user
+
+    assert_output(nil, "") do
+      visit_page
+    end
+    assert_nil current_user
     assert_nil true_user
   end
 
@@ -102,16 +113,17 @@ class PretenderTest < ActionDispatch::IntegrationTest
 
     sign_in(admin)
     impersonate_user(user)
-
-    assert_equal user, current_user
-
     user.destroy!
-    get users_url
-    assert_response :success
 
     assert_output(nil, /Stopping impersonation due to missing resource/) do
-      assert_equal admin, current_user
+      visit_page
     end
+    assert_equal admin, current_user
+
+    assert_output(nil, "") do
+      visit_page
+    end
+    assert_equal admin, current_user
   end
 
   def test_composite_primary_key
@@ -127,13 +139,11 @@ class PretenderTest < ActionDispatch::IntegrationTest
 
     post impersonate_account_url(account)
     assert_response :success
-
     assert_equal account, controller.current_account
     assert_equal admin, controller.true_account
 
     get accounts_url
     assert_response :success
-
     assert_equal account, controller.current_account
     assert_equal admin, controller.true_account
   end
@@ -165,6 +175,11 @@ class PretenderTest < ActionDispatch::IntegrationTest
 
   def stop_impersonating_users
     post stop_impersonating_users_url
+    assert_response :success
+  end
+
+  def visit_page
+    get users_url
     assert_response :success
   end
 

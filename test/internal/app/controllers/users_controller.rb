@@ -1,5 +1,6 @@
 class UsersController < ApplicationController
   def index
+    current_user
     head :ok
   end
 

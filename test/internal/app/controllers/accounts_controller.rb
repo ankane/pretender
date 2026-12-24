@@ -1,5 +1,6 @@
 class AccountsController < ApplicationController
   def index
+    current_account
     head :ok
   end
 
