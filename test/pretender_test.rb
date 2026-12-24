@@ -129,7 +129,7 @@ class PretenderTest < ActionDispatch::IntegrationTest
     assert_equal account, controller.current_account
     assert_equal admin, controller.true_account
 
-    get users_url
+    get accounts_url
     assert_response :success
 
     assert_equal account, controller.current_account
