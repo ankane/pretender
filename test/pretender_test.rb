@@ -106,6 +106,30 @@ class PretenderTest < ActionDispatch::IntegrationTest
     assert_equal admin, current_user
   end
 
+  def test_composite_primary_key
+    skip if mongoid?
+
+    Account.delete_all
+
+    admin = Account.create!(city_id: 1, name: "Admin")
+    account = Account.create!(city_id: 1, name: "User")
+
+    post sign_in_account_url(admin)
+    assert_response :success
+
+    post impersonate_account_url(account)
+    assert_response :success
+
+    assert_equal account, controller.current_account
+    assert_equal admin, controller.true_account
+
+    get users_url
+    assert_response :success
+
+    assert_equal account, controller.current_account
+    assert_equal admin, controller.true_account
+  end
+
   private
 
   def current_user
@@ -139,5 +163,9 @@ class PretenderTest < ActionDispatch::IntegrationTest
   def assert_error(expected)
     assert_response :internal_server_error
     assert_match expected, response.body
+  end
+
+  def mongoid?
+    defined?(Mongoid)
   end
 end

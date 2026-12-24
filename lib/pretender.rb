@@ -13,7 +13,7 @@ module Pretender
       impersonate_with = opts[:with] || proc { |id|
         klass = scope.to_s.classify.constantize
         primary_key = klass.respond_to?(:primary_key) ? klass.primary_key : :id
-        klass.find_by(primary_key => id)
+        klass.find_by(primary_key => (primary_key.is_a?(Array) ? [id] : id))
       }
       true_method = :"true_#{scope}"
       session_key = :"impersonated_#{scope}_id"
@@ -60,8 +60,7 @@ module Pretender
         raise Pretender::Error, "Must be logged in to impersonate" unless send(true_method)
 
         instance_variable_set(impersonated_var, resource)
-        # use to_s for Mongoid for BSON::ObjectId
-        request.session[session_key] = resource.id.is_a?(Numeric) ? resource.id : resource.id.to_s
+        request.session[session_key] = resource.id
       end
 
       define_method stop_impersonating_method do
