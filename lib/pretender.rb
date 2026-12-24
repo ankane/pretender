@@ -63,6 +63,7 @@ module Pretender
       define_method :"impersonate_#{scope}" do |resource|
         raise ArgumentError, "No resource to impersonate" unless resource
         raise Pretender::Error, "Must be logged in to impersonate" unless send(true_method)
+        raise Pretender::Error, "Cannot impersonate resource" if resource != impersonate_with.call(resource.id)
 
         instance_variable_set(impersonated_var, resource)
         request.session[session_key] = resource.id

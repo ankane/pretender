@@ -41,6 +41,17 @@ class PretenderTest < ActionDispatch::IntegrationTest
     assert_equal "Must be logged in to impersonate", error.message
   end
 
+  def test_impersonate_object
+    admin = User.create!(name: "Admin")
+
+    sign_in(admin)
+
+    error = assert_raises(Pretender::Error) do
+      post impersonate_user_url("object")
+    end
+    assert_equal "Cannot impersonate resource", error.message
+  end
+
   def test_impersonate_self
     admin = User.create!(name: "Admin")
     user = User.create!(name: "User")

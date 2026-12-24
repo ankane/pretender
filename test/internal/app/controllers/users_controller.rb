@@ -20,7 +20,12 @@ class UsersController < ApplicationController
   end
 
   def impersonate
-    user = User.find(params[:id]) if params[:id] != "none"
+    user =
+      if params[:id] == "object"
+        Struct.new(:id).new(1)
+      elsif params[:id] != "none"
+        User.find(params[:id])
+      end
     impersonate_user(user)
     head :ok
   end
