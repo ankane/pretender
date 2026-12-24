@@ -16,6 +16,8 @@ Combustion.path = "test/internal"
 Combustion.initialize!(*frameworks) do
   config.load_defaults Rails::VERSION::STRING.to_f
   config.active_record.logger = logger unless defined?(Mongoid)
+  # raises error
+  config.action_dispatch.show_exceptions = :none
 end
 
 # https://github.com/rails/rails/issues/54595

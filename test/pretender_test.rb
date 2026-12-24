@@ -26,15 +26,19 @@ class PretenderTest < ActionDispatch::IntegrationTest
 
     sign_in(admin)
 
-    post impersonate_user_url("none")
-    assert_error "No resource to impersonate"
+    error = assert_raises(ArgumentError) do
+      post impersonate_user_url("none")
+    end
+    assert_equal "No resource to impersonate", error.message
   end
 
   def test_impersonate_signed_out
     user = User.create!(name: "User")
 
-    post impersonate_user_url(user)
-    assert_error "Must be logged in to impersonate"
+    error = assert_raises(Pretender::Error) do
+      post impersonate_user_url(user)
+    end
+    assert_equal "Must be logged in to impersonate", error.message
   end
 
   def test_impersonate_self
@@ -201,11 +205,6 @@ class PretenderTest < ActionDispatch::IntegrationTest
   def visit_page
     get users_url
     assert_response :success
-  end
-
-  def assert_error(expected)
-    assert_response :internal_server_error
-    assert_match expected, response.body
   end
 
   def mongoid?
