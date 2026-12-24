@@ -2,6 +2,8 @@ require "bundler/setup"
 Bundler.require(:default)
 require "minitest/autorun"
 
+logger = ActiveSupport::Logger.new(ENV["VERBOSE"] ? STDOUT : nil)
+
 frameworks = [:action_controller]
 
 if defined?(Mongoid)
@@ -13,6 +15,7 @@ end
 Combustion.path = "test/internal"
 Combustion.initialize!(*frameworks) do
   config.load_defaults Rails::VERSION::STRING.to_f
+  config.active_record.logger = logger unless defined?(Mongoid)
 end
 
 # https://github.com/rails/rails/issues/54595
