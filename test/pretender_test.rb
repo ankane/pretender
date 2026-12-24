@@ -14,6 +14,12 @@ class PretenderTest < ActionDispatch::IntegrationTest
 
     assert_equal user, current_user
     assert_equal admin, true_user
+
+    get users_url
+    assert_response :success
+
+    assert_equal user, current_user
+    assert_equal admin, true_user
   end
 
   def test_impersonate_no_resource
