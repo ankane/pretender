@@ -2,8 +2,16 @@ require "bundler/setup"
 Bundler.require(:default)
 require "minitest/autorun"
 
+frameworks = [:action_controller]
+
+if defined?(Mongoid)
+  require_relative "support/mongoid"
+else
+  frameworks << :active_record
+end
+
 Combustion.path = "test/internal"
-Combustion.initialize! :active_record, :action_controller do
+Combustion.initialize!(*frameworks) do
   config.load_defaults Rails::VERSION::STRING.to_f
 end
 

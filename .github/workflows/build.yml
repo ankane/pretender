@@ -12,6 +12,9 @@ jobs:
             gemfile: gemfiles/rails80.gemfile
           - ruby: 3.3
             gemfile: gemfiles/rails72.gemfile
+          - ruby: "4.0"
+            gemfile: gemfiles/mongoid9.gemfile
+            mongodb: true
     runs-on: ubuntu-latest
     env:
       BUNDLE_GEMFILE: ${{ matrix.gemfile }}
@@ -21,4 +24,6 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
+      - if: ${{ matrix.mongodb }}
+        uses: ankane/setup-mongodb@v1
       - run: bundle exec rake test
