@@ -44,7 +44,12 @@ module Pretender
           # we can stop the impersonation
           if send(true_method)
             impersonated_resource = impersonate_with.call(request.session[session_key])
-            instance_variable_set(impersonated_var, impersonated_resource) if impersonated_resource
+            if impersonated_resource
+              instance_variable_set(impersonated_var, impersonated_resource)
+            else
+              warn "[pretender] Stopping impersonation due to missing resource"
+              send(stop_impersonating_method)
+            end
           else
             # TODO better message
             warn "[pretender] Stopping impersonation due to safety check"

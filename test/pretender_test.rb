@@ -109,7 +109,9 @@ class PretenderTest < ActionDispatch::IntegrationTest
     get users_url
     assert_response :success
 
-    assert_equal admin, current_user
+    assert_output(nil, /Stopping impersonation due to missing resource/) do
+      assert_equal admin, current_user
+    end
   end
 
   def test_composite_primary_key
