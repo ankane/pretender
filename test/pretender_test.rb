@@ -183,6 +183,20 @@ class PretenderTest < ActionDispatch::IntegrationTest
     assert_equal admin, controller.true_account
   end
 
+  def test_private_method
+    controller = Class.new(ActionController::Base) do
+      private
+
+      def current_user
+      end
+
+      impersonates :user
+    end
+
+    assert controller.private_method_defined?(:current_user)
+    assert controller.private_method_defined?(:true_user)
+  end
+
   private
 
   def current_user

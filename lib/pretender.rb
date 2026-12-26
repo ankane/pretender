@@ -59,6 +59,8 @@ module Pretender
 
         impersonated_resource || send(true_method)
       end
+      private impersonated_method if private_method_defined?(true_method)
+      protected impersonated_method if protected_method_defined?(true_method)
 
       define_method :"impersonate_#{scope}" do |resource|
         raise ArgumentError, "No resource to impersonate" unless resource
