@@ -23,8 +23,7 @@ module Pretender
       else
         sc = superclass
         protected(define_method(true_method) do
-          # TODO handle private methods
-          raise Pretender::Error, "#{impersonated_method} must be defined before the impersonates method" unless sc.method_defined?(impersonated_method)
+          raise Pretender::Error, "#{impersonated_method} must be defined before the impersonates method" unless sc.method_defined?(impersonated_method) || sc.private_method_defined?(impersonated_method)
           sc.instance_method(impersonated_method).bind_call(self)
         end)
       end
