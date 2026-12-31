@@ -1,7 +1,5 @@
-# dependencies
 require "active_support"
 
-# modules
 require_relative "pretender/version"
 
 module Pretender
@@ -20,7 +18,6 @@ module Pretender
       impersonated_var = :"@impersonated_#{scope}"
       stop_impersonating_method = :"stop_impersonating_#{scope}"
 
-      # define methods
       if method_defined?(impersonated_method) || private_method_defined?(impersonated_method)
         alias_method true_method, impersonated_method
       else
