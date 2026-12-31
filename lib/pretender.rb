@@ -29,7 +29,7 @@ module Pretender
       end
       helper_method(true_method) if respond_to?(:helper_method)
 
-      define_method impersonated_method do
+      define_method(impersonated_method) do
         impersonated_resource = instance_variable_get(impersonated_var) if instance_variable_defined?(impersonated_var)
 
         if !impersonated_resource && request.session[session_key]
