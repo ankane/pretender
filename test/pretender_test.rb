@@ -153,7 +153,7 @@ class PretenderTest < ActionDispatch::IntegrationTest
     error = assert_raises(Pretender::ImpersonationError) do
       visit_page
     end
-    assert_equal error.message, "Missing resource"
+    assert_equal "Missing resource", error.message
   end
 
   def test_composite_primary_key
