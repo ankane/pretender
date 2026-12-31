@@ -2,6 +2,7 @@
 
 - Added support for composite primary keys
 - Updated visibility of methods
+- Fixed missing resource silently ignoring impersonation
 
 ## 1.0.0 (2026-04-01)
 

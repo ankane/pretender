@@ -4,6 +4,7 @@ require_relative "pretender/version"
 
 module Pretender
   class Error < StandardError; end
+  class ImpersonationError < Error; end
 
   module Methods
     def impersonates(scope = :user, opts = {})
@@ -40,12 +41,8 @@ module Pretender
           # we can stop the impersonation
           if send(true_method)
             impersonated_resource = impersonate_with.call(request.session[session_key])
-            if impersonated_resource
-              instance_variable_set(impersonated_var, impersonated_resource)
-            else
-              warn "[pretender] Stopping impersonation due to missing resource"
-              send(stop_impersonating_method)
-            end
+            raise Pretender::ImpersonationError, "Missing resource" if !impersonated_resource
+            instance_variable_set(impersonated_var, impersonated_resource)
           else
             # TODO better message
             warn "[pretender] Stopping impersonation due to safety check"

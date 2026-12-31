@@ -142,7 +142,7 @@ class PretenderTest < ActionDispatch::IntegrationTest
     assert_nil true_user
   end
 
-  def test_deleted_resource
+  def test_missing_resource
     admin = User.create!(name: "Admin")
     user = User.create!(name: "User")
 
@@ -150,15 +150,10 @@ class PretenderTest < ActionDispatch::IntegrationTest
     impersonate_user(user)
     user.destroy!
 
-    assert_output(nil, /Stopping impersonation due to missing resource/) do
+    error = assert_raises(Pretender::ImpersonationError) do
       visit_page
     end
-    assert_equal admin, current_user
-
-    assert_output(nil, "") do
-      visit_page
-    end
-    assert_equal admin, current_user
+    assert_equal error.message, "Missing resource"
   end
 
   def test_composite_primary_key
