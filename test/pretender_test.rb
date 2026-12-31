@@ -15,10 +15,12 @@ class PretenderTest < ActionDispatch::IntegrationTest
     impersonate_user(user)
     assert_equal user, current_user
     assert_equal admin, true_user
+    assert_equal session[:impersonated_user_id], user.id
 
     visit_page
     assert_equal user, current_user
     assert_equal admin, true_user
+    assert_equal session[:impersonated_user_id], user.id
   end
 
   def test_impersonate_no_resource
@@ -82,14 +84,17 @@ class PretenderTest < ActionDispatch::IntegrationTest
     visit_page
     assert_equal user, current_user
     assert_equal admin, true_user
+    refute_nil session[:impersonated_user_id]
 
     stop_impersonating_users
     assert_equal admin, current_user
     assert_equal admin, true_user
+    assert_nil session[:impersonated_user_id]
 
     visit_page
     assert_equal admin, current_user
     assert_equal admin, true_user
+    assert_nil session[:impersonated_user_id]
   end
 
   def test_signed_out
@@ -171,11 +176,13 @@ class PretenderTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal account, controller.send(:current_account)
     assert_equal admin, controller.send(:true_account)
+    assert_equal session[:impersonated_account_id], account.id
 
     get accounts_url
     assert_response :success
     assert_equal account, controller.send(:current_account)
     assert_equal admin, controller.send(:true_account)
+    assert_equal session[:impersonated_account_id], account.id
   end
 
   def test_visibility
