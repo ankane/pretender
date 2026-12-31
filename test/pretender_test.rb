@@ -174,23 +174,35 @@ class PretenderTest < ActionDispatch::IntegrationTest
 
     post impersonate_account_url(account)
     assert_response :success
-    assert_equal account, controller.current_account
-    assert_equal admin, controller.true_account
+    assert_equal account, controller.send(:current_account)
+    assert_equal admin, controller.send(:true_account)
 
     get accounts_url
     assert_response :success
-    assert_equal account, controller.current_account
-    assert_equal admin, controller.true_account
+    assert_equal account, controller.send(:current_account)
+    assert_equal admin, controller.send(:true_account)
+  end
+
+  def test_visibility
+    assert ApplicationController.protected_method_defined?(:current_user)
+    assert ApplicationController.protected_method_defined?(:true_user)
+    assert ApplicationController.protected_method_defined?(:impersonate_user)
+    assert ApplicationController.protected_method_defined?(:stop_impersonating_user)
+
+    assert ApplicationController.private_method_defined?(:current_account)
+    assert ApplicationController.private_method_defined?(:true_account)
+    assert ApplicationController.protected_method_defined?(:impersonate_account)
+    assert ApplicationController.protected_method_defined?(:stop_impersonating_account)
   end
 
   private
 
   def current_user
-    controller.current_user
+    controller.send(:current_user)
   end
 
   def true_user
-    controller.true_user
+    controller.send(:true_user)
   end
 
   def sign_in(user)

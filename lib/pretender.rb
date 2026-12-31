@@ -25,11 +25,11 @@ module Pretender
         alias_method true_method, impersonated_method
       else
         sc = superclass
-        define_method true_method do
+        protected(define_method(true_method) do
           # TODO handle private methods
           raise Pretender::Error, "#{impersonated_method} must be defined before the impersonates method" unless sc.method_defined?(impersonated_method)
           sc.instance_method(impersonated_method).bind_call(self)
-        end
+        end)
       end
       helper_method(true_method) if respond_to?(:helper_method)
 
@@ -59,8 +59,10 @@ module Pretender
 
         impersonated_resource || send(true_method)
       end
+      private impersonated_method if private_method_defined?(true_method)
+      protected impersonated_method if protected_method_defined?(true_method)
 
-      define_method :"impersonate_#{scope}" do |resource|
+      protected(define_method(:"impersonate_#{scope}") do |resource|
         raise ArgumentError, "No resource to impersonate" unless resource
         raise Pretender::Error, "Must be logged in to impersonate" unless send(true_method)
         resource_id = defined?(BSON::ObjectId) && resource.id.is_a?(BSON::ObjectId) ? resource.id.to_s : resource.id
@@ -68,12 +70,12 @@ module Pretender
 
         instance_variable_set(impersonated_var, resource)
         request.session[session_key] = resource_id
-      end
+      end)
 
-      define_method stop_impersonating_method do
+      protected(define_method(stop_impersonating_method) do
         remove_instance_variable(impersonated_var) if instance_variable_defined?(impersonated_var)
         request.session.delete(session_key)
-      end
+      end)
     end
   end
 end
