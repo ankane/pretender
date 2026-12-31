@@ -1,8 +1,8 @@
 ## 1.1.0 (unreleased)
 
 - Added support for composite primary keys
-- Updated visibility of methods
-- Fixed missing resource silently ignoring impersonation
+- Fixed missing resource ignoring impersonation
+- Fixed visibility of methods
 
 ## 1.0.0 (2026-04-01)
 
